@@ -1,18 +1,4 @@
-# %% [markdown]
-# # Phase 1: What do musicians actually earn? (BLS OEWS, May 2025)
-#
-# Source: BLS Occupational Employment and Wage Statistics, `all_data_M_2025.xlsx`.
-# Occupation of interest: SOC 27-2042, Musicians and Singers.
-#
-# Two limits to keep in mind:
-# - OEWS only counts **employees**. Self-employed gig players are not in it, which is
-#   most working jazz musicians. Treat these numbers as "musicians with a payroll job".
-# - BLS publishes only **hourly** wages for musicians (they typically work fewer than
-#   2,080 hours a year and are paid by the hour), so every figure here is hourly.
-#
-# Run as a script (`python notebooks/phase1_wages.py`) or cell by cell in VS Code.
 
-# %%
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -31,13 +17,11 @@ CREATIVE = {
     "00-0000": "All occupations",
 }
 
-# The raw file is ~413k rows and slow to read, so cache the rows we need.
 if not SUBSET.exists():
     raw = pd.read_excel(RAW, dtype=str)
     raw[raw.OCC_CODE.isin(CREATIVE)].to_csv(SUBSET, index=False)
 
 df = pd.read_csv(SUBSET, dtype=str)
-# BLS markers: "*" / "**" = suppressed, "#" = above BLS's reporting cap (none in these rows).
 num_cols = ["TOT_EMP", "H_PCT10", "H_PCT25", "H_MEDIAN", "H_PCT75", "H_PCT90", "LOC_QUOTIENT"]
 for c in num_cols:
     df[c] = pd.to_numeric(df[c].str.replace(",", ""), errors="coerce")
@@ -45,11 +29,7 @@ for c in num_cols:
 national = df[(df.AREA_TYPE == "1") & (df.I_GROUP == "cross-industry")]
 mus = df[df.OCC_CODE == MUSICIANS]
 
-# %% [markdown]
-# ## 1. The spread: musicians earn the highest median of any performing job, with a huge range
-# Each line runs from the 10th to the 90th percentile hourly wage; the dot is the median.
 
-# %%
 spread = national.set_index("OCC_CODE").loc[list(CREATIVE)].assign(
     label=lambda d: d.index.map(CREATIVE)
 ).sort_values("H_MEDIAN")
@@ -62,7 +42,7 @@ for i, (code, r) in enumerate(spread.iterrows()):
     ax.annotate(f"${r.H_MEDIAN:.2f}", (r.H_MEDIAN, i), xytext=(0, 9),
                 textcoords="offset points", ha="center", fontsize=9, color=MUTED)
 ax.set_yticks(range(len(spread)), spread.label)
-ax.margins(y=0.15)  # room for the top row's median label
+ax.margins(y=0.15)
 ax.set_xlabel("Hourly wage, 10th to 90th percentile (dot = median)")
 ax.xaxis.set_major_formatter("${x:.0f}")
 ax.set_title("Musicians: high median, enormous spread", loc="left", color=INK)
@@ -72,11 +52,7 @@ m = spread.loc[MUSICIANS]
 print(f"Musicians P90/P10 ratio: {m.H_PCT90 / m.H_PCT10:.1f}x "
       f"(all occupations: {spread.loc['00-0000'].H_PCT90 / spread.loc['00-0000'].H_PCT10:.1f}x)")
 
-# %% [markdown]
-# ## 2. Who employs musicians, and who pays best
-# National, 4-digit industries with at least 500 musicians on payroll.
 
-# %%
 ind = mus[(mus.AREA_TYPE == "1") & (mus.I_GROUP == "4-digit") & (mus.TOT_EMP >= 500)]
 ind = ind.dropna(subset=["H_MEDIAN"]).sort_values("H_MEDIAN")
 SHORT = {
@@ -101,13 +77,7 @@ ax.set_xlabel("Median hourly wage, musicians & singers")
 ax.set_title("Churches outpay schools; event promoters pay the most", loc="left", color=INK)
 save(fig, "02_industry_median.png", "Source: U.S. Bureau of Labor Statistics, OEWS, May 2025")
 
-# %% [markdown]
-# ## 3. Jazz cities
-# New Orleans' and Nashville's wages are suppressed by BLS, and only ~110 musicians are on
-# payroll in New Orleans. That reflects BLS methodology (cash gigs, self-employment) more
-# than the size of the scene.
 
-# %%
 HUBS = {
     "New York-Newark-Jersey City, NY-NJ": "New York",
     "San Francisco-Oakland-Fremont, CA": "San Francisco",
@@ -134,12 +104,7 @@ ax.set_xlabel("Median hourly wage, musicians & singers")
 ax.set_title("New York leads; New Orleans is invisible to BLS", loc="left", color=INK)
 save(fig, "03_jazz_cities.png", "Source: U.S. Bureau of Labor Statistics, OEWS, May 2025")
 
-# %% [markdown]
-# ## 4. States: top and bottom 8 by median hourly wage
-# BLS lists only 41 of the 50 states + DC, and suppresses 13 of those (including New York
-# and Tennessee), so just 28 have a median.
 
-# %%
 states = mus[mus.AREA_TYPE == "2"].dropna(subset=["H_MEDIAN"]).sort_values("H_MEDIAN")
 ends = pd.concat([states.head(8), states.tail(8)])
 
@@ -156,11 +121,7 @@ ax.set_title(f"{ends.AREA_TITLE.iloc[-1]} pays {ends.H_MEDIAN.iloc[-1] / ends.H_
 save(fig, "04_states.png", "Source: U.S. Bureau of Labor Statistics, OEWS, May 2025")
 print(f"States with a reported median: {len(states)} of {(mus.AREA_TYPE == '2').sum()}")
 
-# %% [markdown]
-# ## Why some states pay more: concentration (location quotient, 1.0 = US average) and
-# BLS's relative standard error of the mean wage (MEAN_PRSE, %), plus casino-adjacent industries.
 
-# %%
 st = mus[mus.AREA_TYPE == "2"].assign(
     LQ=lambda d: d.LOC_QUOTIENT, PRSE=lambda d: pd.to_numeric(d.MEAN_PRSE, errors="coerce"))
 print(st.sort_values("LQ", ascending=False)[["AREA_TITLE", "TOT_EMP", "LQ", "H_MEDIAN"]].head(3).to_string(index=False))
@@ -168,7 +129,6 @@ print(st.dropna(subset=["H_MEDIAN"]).sort_values("PRSE", ascending=False)[["AREA
 nat = mus[(mus.AREA_TYPE == "1")]
 print(nat[nat.NAICS.isin(["721000", "713000", "711300"])][["NAICS_TITLE", "TOT_EMP", "H_MEDIAN"]].to_string(index=False))
 
-# %% Summary table for the README.
 summary = mus[(mus.AREA_TYPE == "1") & (mus.I_GROUP == "cross-industry")][
     ["TOT_EMP", "H_PCT10", "H_PCT25", "H_MEDIAN", "H_PCT75", "H_PCT90"]]
 print(summary.to_string(index=False))

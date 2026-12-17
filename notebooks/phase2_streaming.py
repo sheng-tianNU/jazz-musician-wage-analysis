@@ -1,26 +1,4 @@
-# %% [markdown]
-# # Phase 2: Could streaming replace a musician's paycheck?
-#
-# Question: how many Spotify streams per year would it take to earn what the median
-# payroll musician earns (Phase 1), and how many artists actually get there?
-#
-# Inputs (all published, see README for links):
-# - Median musician wage: $47.80/hr, BLS OEWS May 2025 (read from the Phase 1 cache).
-# - Per-stream payout to rights holders: about $0.003 to $0.005 (industry estimates;
-#   Spotify pays from a revenue pool, not a fixed rate per stream).
-# - Spotify Loud & Clear 2025: how many artists generated at least $X on Spotify.
-#
-# Assumptions (ours, change them below):
-# - 2,080 hours = a full-time year. BLS won't publish annual pay for musicians because
-#   most don't work full-time, so this is a "full-time equivalent", not a typical income.
-# - The artist's cut of what the rights holder receives depends on the deal. 20% is close to
-#   the UK CMA's figures: 19.7% to 23.3% average royalty in new major contracts (2012 to 2021),
-#   and 25.0% to 26.3% of majors' streaming income for all their UK artists, before recoupment.
-# - Songwriting/publishing royalties are left out; this models the recording only.
-#
-# Run: `python notebooks/phase2_streaming.py` (needs phase 1's data/creative_occ_2025.csv).
 
-# %%
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -33,8 +11,7 @@ MEDIAN_HOURLY = float(row.H_MEDIAN)
 FULL_TIME_HOURS = 2080
 TARGET = MEDIAN_HOURLY * FULL_TIME_HOURS
 
-RATE_LOW, RATE_MID, RATE_HIGH = 0.003, 0.004, 0.005  # $ per stream to rights holders
-# Share of the rights-holder payout that reaches the artist (assumed typical deals).
+RATE_LOW, RATE_MID, RATE_HIGH = 0.003, 0.004, 0.005
 DEALS = {
     "DIY via distributor\n(keeps 100%)": 1.0,
     "Indie label\n(50/50 split)": 0.5,
@@ -49,11 +26,7 @@ def streams_needed(target, rate, artist_share):
 print(f"Target: ${MEDIAN_HOURLY:.2f}/hr x {FULL_TIME_HOURS:,} hrs = ${TARGET:,.0f}/yr")
 assert round(streams_needed(1000, 0.004, 0.5)) == 500_000
 
-# %% [markdown]
-# ## 5. Streams per year to match the median musician's full-time pay
-# Bar = $0.004 per stream; whisker = $0.005 (fewer streams) to $0.003 (more streams).
 
-# %%
 labels = list(DEALS)
 mid = [streams_needed(TARGET, RATE_MID, s) / 1e6 for s in DEALS.values()]
 low = [streams_needed(TARGET, RATE_HIGH, s) / 1e6 for s in DEALS.values()]
@@ -78,12 +51,8 @@ save(fig, "05_streams_needed.png", "Sources: BLS OEWS, May 2025; per-stream esti
 for label, m in zip(labels, mid):
     print(f"{label.splitlines()[0]:<22} {m:6.1f}M streams/yr")
 
-# %% [markdown]
-# ## 6. How many artists actually get there? (Spotify Loud & Clear, 2025)
-# "Generated" = paid to the rights holder (label or distributor), before the artist's cut.
 
-# %%
-LADDER = {  # minimum generated on Spotify in 2025 -> number of artists (worldwide)
+LADDER = {
     7_300: 100_000,
     100_000: 13_800,
     1_000_000: 1_500,
@@ -92,7 +61,6 @@ LADDER = {  # minimum generated on Spotify in 2025 -> number of artists (worldwi
 ladder = pd.Series(LADDER)
 tick = [f"${k / 1e6:.0f}M+" if k >= 1e6 else f"${k / 1e3:,.1f}k+".replace(".0k", "k")
         for k in ladder.index]
-# Highlight the rung closest to the full-time median musician.
 near = min(LADDER, key=lambda k: abs(k - TARGET))
 
 fig, ax = plt.subplots(figsize=(8, 3.6))
