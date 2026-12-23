@@ -1,0 +1,33 @@
+group,metric,value,moe_90,n_unweighted,unit
+all employed,weighted workers,168219.0000,7948.6251,1779,people
+all employed,earnings 25th percentile,8122.0000,960.8440,1769,2024 USD per year
+all employed,earnings median,25381.2500,2032.4339,1769,2024 USD per year
+all employed,earnings 75th percentile,50762.5000,528.1276,1769,2024 USD per year
+all employed,share with zero or negative earnings,0.0066,0.0045,1779,share
+all employed,share full time year round,0.3275,0.0242,1779,share
+all employed,"earnings median, full time year round only",50762.5000,3173.5616,499,2024 USD per year
+all employed,weighted workers full time year round,55094.0000,4640.1429,503,people
+all employed,share without health insurance,0.1097,0.0170,1779,share
+all employed,age median,44.0000,1.3262,1779,years
+employee,weighted workers,81220.0000,4869.1907,900,people
+employee,share of all employed musicians and singers,0.4828,0.0205,900,share
+employee,earnings 25th percentile,6396.0750,1174.4162,900,2024 USD per year
+employee,earnings median,24366.0000,5218.3180,900,2024 USD per year
+employee,earnings 75th percentile,55838.7500,5907.4801,900,2024 USD per year
+employee,share with zero or negative earnings,0.0000,0.0000,900,share
+employee,share full time year round,0.2612,0.0283,900,share
+employee,"earnings median, full time year round only",65991.2500,6237.2747,197,2024 USD per year
+employee,weighted workers full time year round,21211.0000,2771.6361,197,people
+employee,share without health insurance,0.0683,0.0189,900,share
+employee,age median,47.0000,3.6414,900,years
+self-employed,weighted workers,85876.0000,5621.4041,870,people
+self-employed,share of all employed musicians and singers,0.5105,0.0203,870,share
+self-employed,earnings 25th percentile,10152.5000,2688.7870,861,2024 USD per year
+self-employed,earnings median,27411.7500,3901.5374,861,2024 USD per year
+self-employed,earnings 75th percentile,47716.7500,6704.6215,861,2024 USD per year
+self-employed,share with zero or negative earnings,0.0068,0.0044,870,share
+self-employed,share full time year round,0.3860,0.0402,870,share
+self-employed,"earnings median, full time year round only",40610.0000,6249.0021,300,2024 USD per year
+self-employed,weighted workers full time year round,33144.0000,3871.6343,303,people
+self-employed,share without health insurance,0.1490,0.0274,870,share
+self-employed,age median,43.0000,1.2742,870,years

@@ -1,0 +1,3 @@
+naics,industry,businesses,receipts_thousand_usd,avg_receipts_usd,noise_flag,sole_proprietor_share
+7111,"Performing Arts Companies (includes musical groups and artists, theater, dance and others)",103239.0000,2812704.0000,27244.5878,G,0.9145
+71151,"Independent Artists, Writers, and Performers (includes independent musicians, writers, visual artists)",1115783.0000,35722305.0000,32015.4591,G,0.9587

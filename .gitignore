@@ -4,3 +4,7 @@ data/oesm25all.zip
 data/oesm25all/
 data/local802_classical_scales_2025_2028.pdf
 graphify-out/
+# Raw downloads for phases 5 to 7 (about 900MB in total)
+data/raw_phase5/
+data/raw_phase6_degrees/
+data/raw_phase7_audience/
